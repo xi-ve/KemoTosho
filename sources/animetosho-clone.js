@@ -70,9 +70,11 @@ export default new (class AnimeToshoClone extends AbstractSource {
     )
   }
 
-  async #query(searchString, { resolution, exclusions, episodeCount, anidbAid, episode }) {
+  async #query(searchString, { resolution, exclusions, episodeCount, anidbAid, anilistId, episode }, batch = false) {
     const params = new URLSearchParams({ per_page: '100' })
-    if (anidbAid) {
+    if (anilistId) {
+      params.set('anilist_id', String(anilistId))
+    } else if (anidbAid) {
       params.set('anidb_aid', String(anidbAid))
     }
     if (episode != null && episode > 0) {
@@ -94,25 +96,25 @@ export default new (class AnimeToshoClone extends AbstractSource {
         return true
       })
     }
-    return filtered.length ? this.#map(!episodeCount ? filtered : filtered.filter((t) => (t.file_count || 0) > 1)) : []
+    return filtered.length ? this.#map(!episodeCount ? filtered : filtered.filter((t) => (t.file_count || 0) > 1), batch) : []
   }
 
-  async single({ titles, resolution, exclusions, anidbAid, episode }) {
-    if (!titles?.length && !anidbAid) throw new Error('No titles provided')
+  async single({ titles, resolution, exclusions, anidbAid, anilistId, episode }) {
+    if (!titles?.length && !anidbAid && !anilistId) throw new Error('No titles provided')
     const search = this.#buildSearchString(titles || [], exclusions)
-    return this.#query(search, { resolution, exclusions, anidbAid, episode })
+    return this.#query(search, { resolution, exclusions, anidbAid, anilistId, episode }, false)
   }
 
-  async batch({ titles, resolution, episodeCount, exclusions, anidbAid, episode }) {
-    if (!titles?.length && !anidbAid) throw new Error('No titles provided')
+  async batch({ titles, resolution, episodeCount, exclusions, anidbAid, anilistId, episode }) {
+    if (!titles?.length && !anidbAid && !anilistId) throw new Error('No titles provided')
     const search = this.#buildSearchString(titles || [], exclusions)
-    return this.#query(search, { resolution, exclusions, episodeCount, anidbAid, episode }, true)
+    return this.#query(search, { resolution, exclusions, episodeCount, anidbAid, anilistId, episode }, true)
   }
 
-  async movie({ titles, resolution, exclusions, anidbAid, episode }) {
-    if (!titles?.length && !anidbAid) throw new Error('No titles provided')
+  async movie({ titles, resolution, exclusions, anidbAid, anilistId, episode }) {
+    if (!titles?.length && !anidbAid && !anilistId) throw new Error('No titles provided')
     const search = this.#buildSearchString(titles || [], exclusions)
-    return this.#query(search, { resolution, exclusions, anidbAid, episode })
+    return this.#query(search, { resolution, exclusions, anidbAid, anilistId, episode }, false)
   }
 
   async validate() {

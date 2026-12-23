@@ -1,6 +1,6 @@
 {
   "name": "@kemotosho/shiru",
-  "version": "1.0.2",
+  "version": "1.0.4",
   "description": "KemoTosho extension for Shiru",
   "license": "GPL-3.0",
   "main": "index.json",
